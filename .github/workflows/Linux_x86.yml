@@ -121,6 +121,19 @@ jobs:
             --cmake-define CMAKE_CXX_COMPILER_LAUNCHER=ccache \
             --cmake-define XE_THINLTO_CACHE_DIR=${HOME}/thinlto-cache
 
+      # The memory tests catch the Linux-only vE0000000 offset bugs.
+      - name: Run memory tests
+        env:
+          CC: clang-${{ inputs.llvm_version }}
+          CXX: clang++-${{ inputs.llvm_version }}
+          LDFLAGS: -static-libstdc++
+        run: |-
+          ./xenia-build.py test --config=Release --target=xenia-base-tests \
+            --cmake-define CMAKE_C_COMPILER_LAUNCHER=ccache \
+            --cmake-define CMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            --cmake-define XE_THINLTO_CACHE_DIR=${HOME}/thinlto-cache \
+            -- "[memory]"
+
       - name: Save ThinLTO cache
         if: ${{ github.event_name == 'push' }}
         uses: actions/cache/save@v6
