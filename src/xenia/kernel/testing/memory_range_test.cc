@@ -181,6 +181,9 @@ TEST_CASE("vE0000000 host address matches the physical memory", "[memory]") {
                            kMemoryProtectRead | kMemoryProtectWrite));
   // The rule the MMIO-aware loads and stores use: the 4 KB offset is added on
   // the CPU side only when the view mapping can't include it.
+  // shortcut: this copies the rule instead of calling MMIOAwareLoad/Store
+  // (static in the backends), so it can't catch a revert there; test them
+  // through xenia-cpu-ppc-tests if they change again.
   uint8_t* host = memory.virtual_membase() + address;
   if (xe::memory::allocation_granularity() > 0x1000) {
     host += 0x1000;
